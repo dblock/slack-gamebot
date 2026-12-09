@@ -156,11 +156,16 @@ common: &default_settings
     # related.
     capture_source: true
 
-    # To stop specific errors from reporting to New Relic, set this property
-    # to comma separated values.  Default is to ignore routing errors
-    # which are how 404's get triggered.
+    # To stop specific errors from reporting to New Relic, list their classes.
+    # Grape raises these for 4xx client mistakes, such as a missing parameter,
+    # an unknown record or a wrong HTTP method, which are not application errors.
     #
-    ignore_errors: ActionController::RoutingError
+    ignore_classes:
+      - ActionController::RoutingError
+      - Grape::Exceptions::Halt
+      - Grape::Exceptions::MethodNotAllowed
+      - Grape::Exceptions::Validation
+      - Grape::Exceptions::ValidationErrors
 
   # (Advanced) Uncomment this to ensure the cpu and memory samplers
   # won't run.  Useful when you are using the agent to monitor an
