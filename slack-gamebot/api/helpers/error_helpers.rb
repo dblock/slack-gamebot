@@ -11,6 +11,11 @@ module Api
           error[:backtrace] = backtrace
           error!(error, 400)
         end
+        # scanners and bad clients using the wrong HTTP method are not application errors
+        rescue_from Grape::Exceptions::MethodNotAllowed do |e|
+          Api::Middleware.logger.info "#{e.class.name}: #{e.message}"
+          error!({ type: 'method_not_allowed', message: 'Method not allowed.' }, 405)
+        end
         # rescue document validation errors into detail json
         rescue_from Mongoid::Errors::Validations do |e|
           backtrace = e.backtrace[0..5].join("\n  ")
